@@ -4,9 +4,9 @@ from pathlib import Path
 
 from analytics import (
     align_series,
-    calculated_period_return,
     calculate_base_100,
     calculate_relative_performance,
+    calculated_period_return,
 )
 from providers.bloomberg_provider import (
     BLOOMBERG_ACCESS_MODE,
@@ -96,8 +96,12 @@ def build_market_snapshot(provider=PROVIDER, lookback=YAHOO_LOOKBACK, interval=Y
     instrument = instruments["instrument"]
     benchmark = instruments["benchmark"]
 
-    instrument_prices = get_prices(instrument["ticker"], provider=provider, lookback=lookback, interval=interval)
-    benchmark_prices = get_prices(benchmark["ticker"], provider=provider, lookback=lookback, interval=interval)
+    instrument_prices = get_prices(
+        instrument["ticker"], provider=provider, lookback=lookback, interval=interval
+    )
+    benchmark_prices = get_prices(
+        benchmark["ticker"], provider=provider, lookback=lookback, interval=interval
+    )
 
     aligned_instrument, aligned_benchmark = align_series(instrument_prices, benchmark_prices)
 
@@ -107,7 +111,6 @@ def build_market_snapshot(provider=PROVIDER, lookback=YAHOO_LOOKBACK, interval=Y
 
     instrument_base_100 = calculate_base_100(aligned_instrument)
     benchmark_base_100 = calculate_base_100(aligned_benchmark)
-
 
     return {
         "provider": get_provider_label(provider),
@@ -158,7 +161,6 @@ def main():
     instrument_base_100 = snapshot["instrument_base_100"]
     benchmark_base_100 = snapshot["benchmark_base_100"]
 
-
     print("=== MarketPulse ===")
     print()
     print("Market configuration")
@@ -179,8 +181,12 @@ def main():
     print(f"Relative performance    : {relative_performance:+.2f} percentage points")
     print()
     print("Base 100")
-    print(f"{instrument['ticker']:<6} : {instrument_base_100[0]['value']:.2f} -> {instrument_base_100[-1]['value']:.2f}")
-    print(f"{benchmark['ticker']:<6} : {benchmark_base_100[0]['value']:.2f} -> {benchmark_base_100[-1]['value']:.2f}")
+    inst_start = instrument_base_100[0]["value"]
+    inst_end = instrument_base_100[-1]["value"]
+    bench_start = benchmark_base_100[0]["value"]
+    bench_end = benchmark_base_100[-1]["value"]
+    print(f"{instrument['ticker']:<6} : {inst_start:.2f} -> {inst_end:.2f}")
+    print(f"{benchmark['ticker']:<6} : {bench_start:.2f} -> {bench_end:.2f}")
 
 
 if __name__ == "__main__":
