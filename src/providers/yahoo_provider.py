@@ -35,8 +35,3 @@ def fetch_yahoo_prices(canonical_ticker: str, lookback: str, interval: str):
     sorted_rows = sorted(rows, key=lambda dico: dico["date"])
     return sorted_rows
 
-
-if __name__ == "__main__":
-    rows = fetch_yahoo_prices("SP500", "1mo", "1d")
-    for row in rows:
-        print(row)
