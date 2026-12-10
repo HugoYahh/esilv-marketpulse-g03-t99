@@ -15,23 +15,22 @@ def fetch_yahoo_prices(canonical_ticker: str, lookback: str, interval: str):
         yahoo_ticker,
         period=lookback,
         interval=interval,
-        multi_level_index=False,  
-        progress=False,           
+        multi_level_index=False,
+        progress=False,
     )
 
     rows = []
 
     for date, row in raw_yahoo_data.iterrows():
         dic = {
-            "date": date.strftime("%Y-%m-%d"),  
-            "ticker": canonical_ticker,         
-            "open": float(row["Open"]),        
+            "date": date.strftime("%Y-%m-%d"),
+            "ticker": canonical_ticker,
+            "open": float(row["Open"]),
             "high": float(row["High"]),
             "low": float(row["Low"]),
             "close": float(row["Close"]),
-            "volume": int(row["Volume"]),       
+            "volume": int(row["Volume"]),
         }
         rows.append(dic)
     sorted_rows = sorted(rows, key=lambda dico: dico["date"])
     return sorted_rows
-
