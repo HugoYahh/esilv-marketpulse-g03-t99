@@ -24,6 +24,21 @@ PROVIDER = "bloomberg"
 YAHOO_LOOKBACK = "1mo"
 YAHOO_INTERVAL = "1d"
 
+# Presentation-friendly labels required by the snapshot contract
+LOOKBACK_LABELS = {"1mo": PERIOD}
+INTERVAL_LABELS = {"1d": INTERVAL}
+
+
+def get_provider_label(provider):
+    """Renvoie un libellé honnête du provider réellement utilisé."""
+    if provider == "bloomberg":
+        return f"Bloomberg stage - {BLOOMBERG_ACCESS_MODE}"
+    if provider == "yahoo":
+        return "Yahoo Finance via yfinance"
+    if provider == "csv":
+        return "CSV"
+    raise ValueError(f"Provider inconnu : {provider}")
+
 
 def load_instruments():
     """Lit instruments.json et renvoie un dictionnaire."""
@@ -93,15 +108,11 @@ def build_market_snapshot(provider=PROVIDER, lookback=YAHOO_LOOKBACK, interval=Y
     instrument_base_100 = calculate_base_100(aligned_instrument)
     benchmark_base_100 = calculate_base_100(aligned_benchmark)
 
-    access_mode = BLOOMBERG_ACCESS_MODE if provider == "bloomberg" else "STANDARD"
 
     return {
-        "provider": provider,
-        "access_mode": access_mode,
-        "lookback": lookback,
-        "interval": interval,
-        "period": PERIOD,
-        "display_interval": INTERVAL,
+        "provider": get_provider_label(provider),
+        "lookback": LOOKBACK_LABELS.get(lookback, lookback),
+        "interval": INTERVAL_LABELS.get(interval, interval),
         "instrument": instrument,
         "benchmark": benchmark,
         "instrument_prices": instrument_prices,
@@ -147,16 +158,13 @@ def main():
     instrument_base_100 = snapshot["instrument_base_100"]
     benchmark_base_100 = snapshot["benchmark_base_100"]
 
-    provider_label = "Bloomberg stage" if snapshot["provider"] == "bloomberg" else snapshot["provider"]
 
     print("=== MarketPulse ===")
     print()
     print("Market configuration")
-    print(f"Provider    : {provider_label}")
-    if snapshot["provider"] == "bloomberg":
-        print(f"Access mode : {snapshot['access_mode']}")
-    print(f"Period      : {snapshot['period']}")
-    print(f"Interval    : {snapshot['display_interval']}")
+    print(f"Provider    : {snapshot['provider']}")
+    print(f"Period      : {snapshot['lookback']}")
+    print(f"Interval    : {snapshot['interval']}")
     print()
     print("Instrument")
     display_market_summary(instrument, aligned_instrument)
